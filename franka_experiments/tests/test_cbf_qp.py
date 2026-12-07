@@ -8,7 +8,9 @@ FR3_Q_MIN     = np.array([-2.9007,-1.8361,-2.9007,-3.0770,-2.8763, 0.4398,-3.050
 
 COMMON = dict(
     qdot      = np.zeros(7),
-    q         = np.zeros(7),
+    # a valid configuration: q = 0 violates the lower limit of joint 6 (0.44 rad),
+    # which makes the position constraint infeasible
+    q         = 0.5 * (FR3_Q_MIN + FR3_Q_MAX),
     dt        = 0.005,
     qddot_min = -FR3_QDDOT_MAX,
     qddot_max =  FR3_QDDOT_MAX,
@@ -46,8 +48,11 @@ def test_active_cbf():
         A_cbf=A_cbf, b_cbf=b_cbf,
         **COMMON)
     assert sol is not None
-    assert sol[0] >= 0.5 - 1e-4, f"CBF violated: qddot[0]={sol[0]:.4f} < 0.5"
-    assert slack < 1e-3
+    # The CBF is a soft constraint (slack weighted by rho = 1000): the optimum trades
+    # a tiny violation, about 2.5 / (1 + rho), for a smaller deviation from qddot_nom.
+    # Tolerance 1e-3 = default accuracy of OSQP.
+    assert sol[0] + slack >= 0.5 - 1e-3, f"CBF violated beyond the slack: qddot[0]={sol[0]:.4f}, slack={slack:.4f}"
+    assert slack < 5e-3
 
 def test_infeasible_uses_slack():
     qp = make_qp()
