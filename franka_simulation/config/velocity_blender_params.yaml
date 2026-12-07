@@ -1,0 +1,109 @@
+velocity_control_blender:
+  ros__parameters:
+    # Core tracking
+    kp: 6.0
+    # Global joint-velocity cap (rad/s): reduce speed so avoidance has time to react.
+    max_vel: 0.15
+    control_period_s: 0.01
+    velocity_filter_beta: 0.65
+    # Risk-scaled LPF (close to obstacles -> less lag)
+    velocity_filter_beta_near: 0.90
+    slowdown_gamma_min: 0.35
+    ns_floor_fraction: 0.25
+    waypoint_threshold: 0.05
+    final_threshold: 0.01
+
+    # Dynamic-obstacle friendly path following:
+    # Project current joint state onto the trajectory and track a lookahead point.
+    # This allows temporary deviation (avoidance) and automatic rejoin to the original plan.
+    rejoin_enable: true
+    rejoin_lookahead_points: 5
+    # Preferred: arc-length lookahead in joint space (rad). If >0 it overrides points-based lookahead.
+    rejoin_lookahead_distance_rad: 0.25
+    # 0 = search full remaining trajectory for the nearest point (safe for ~O(100) points)
+    rejoin_search_ahead_points: 0
+    # IMPORTANT: evita movimento "spontaneo" all'avvio
+    hold_position_without_trajectory: true
+    reactive_enable: false
+    reactive_deadband: 0.001
+
+    # NOTE: le distanze di evitamento sono definite una sola volta in
+    # config/avoidance_params.yaml (sezione velocity_control_blender) e sovrascrivono questo file.
+
+    # Blending (make avoidance clearly visible below ~20cm)
+    # Slightly reduce the maximum weight so tracking is not completely cancelled.
+    # Safety is still enforced by the d_dot constraint + push term.
+    avoidance_weight_max: 0.55
+    slowdown_factor_max: 0.35
+    # Require non-decreasing distance near the safety margin.
+    # NOTE: A strictly positive d_dot_min_close can create deadlocks when the only feasible
+    # way around an obstacle requires a brief distance decrease. Keep it at 0 and rely on
+    # the push term only when inside the safety margin.
+    d_dot_min_close: 0.0
+    # Extra escape push when inside the safety margin (recovery, not a default behavior)
+    d_dot_push_gain: 0.6
+    d_dot_push_max: 0.12
+    d_dot_min_far: -0.08
+
+    # CBF-style shaping + robust enforcement under saturation
+    cbf_enable: true
+    cbf_kappa: 2.0
+    cbf_projection_iters: 4
+    cbf_eps: 0.0001
+
+    # Emergency safety: hard override when too close
+    emergency_enable: true
+    emergency_enter_m: 0.08
+    emergency_exit_m: 0.12
+    emergency_d_dot: 0.20
+    emergency_max_vel_fraction: 0.30
+    # Empty list => apply emergency to any hazard type
+    emergency_hazard_prefixes: []
+
+    # Recovery after emergency clears: slide tangentially then rejoin
+    recovery_enable: true
+    recovery_time_s: 1.0
+    recovery_tangent_speed: 0.08
+    avoidance_tangent_weight: 0.35
+    normal_correction_max: 0.25
+    use_avoidance_velocity: true
+    avoidance_normal_only: true
+    null_boost_max: 1.6
+    # More permissive than 1.0, so repulsion isn't zeroed when tracking nullspace is small.
+    avoidance_ratio_max: 3.0
+
+    # Gentle avoidance shaping (avoid abrupt repulsive kicks)
+    avoidance_input_filter_beta: 0.55
+    # Close to obstacles -> less lag on avoidance input
+    avoidance_input_filter_beta_near: 0.90
+    avoidance_repulsion_cap_fraction: 0.65
+
+    # Anti-stall: if blending collapses to ~0 while avoidance is active, inject a tiny
+    # tangential component (in the nullspace of the distance Jacobian) to slide around.
+    tangent_escape_enable: true
+    tangent_escape_speed: 0.06
+    tangent_escape_err_min: 0.03
+
+    # Tracking tangential escape (when the normal component is clipped)
+    tangent_tracking_escape_enable: true
+    tangent_tracking_cmd_small: 0.02
+    tangent_tracking_vt_min: 0.03
+    tangent_tracking_vt_max: 0.10
+    tangent_tracking_alpha_max: 0.80
+
+    # Penetration emergency (signed distance < 0)
+    penetration_emergency_enable: true
+    penetration_emergency_d_dot: 0.08
+    penetration_emergency_depth_ref: 0.03
+    penetration_emergency_max_vel_fraction: 1.0
+
+    # Prevent tangential dominance (nullspace component cap)
+    tangential_cmd_max_fraction: 0.60
+
+    # Diagnostics (helps explain stalls)
+    diag_enable: true
+    diag_period_s: 1.0
+    diag_cmd_norm_eps: 0.005
+
+    # Interactive demo support: pause execution (publish 0 velocities)
+    pause_enable: true
