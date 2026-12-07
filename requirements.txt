@@ -1,0 +1,13 @@
+# Python libraries (ROS 2 Humble, Python 3.10). Install with:  pip install --user -r requirements.txt
+# ROS 2 / system packages are in apt-packages.txt; Pinocchio comes from robotpkg (see install_dependencies.sh).
+numpy==1.26.4                      # ROS 2 Humble's cv_bridge is built against NumPy 1.x
+scipy>=1.8
+opencv-contrib-python==4.11.0.86   # depth processing, overlays, AprilTag calibration
+trimesh>=4.0                       # FR3 collision meshes for the robot self-mask
+PyYAML>=5.4
+qpsolvers[osqp]>=4.0               # QP interface + OSQP
+cvxopt>=1.3                        # QP solver used by the CBF controller
+matplotlib>=3.5                    # experiment plots
+mediapipe==0.10.20                 # human pose node in franka_simulation
+protobuf>=4.25.3,<5                # pinned for mediapipe
+pytest>=7                          # unit tests in franka_experiments/tests
