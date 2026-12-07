@@ -290,9 +290,12 @@ class AvoidanceControl(Node):
 
             # CBF discretized on acceleration:
             # a (qdot + qddot*dt) >= -gamma h
-            # (a*dt) qddot >= -gamma h - a qdot
-            a_acc = (a * dt).astype(np.float64)
-            b_acc = float(-gamma * h - hdot)
+            # divided by dt, so that the row and the slack are in acceleration units:
+            # a qddot >= (-gamma h - a qdot) / dt
+            # (scaled by dt instead, the slack was far cheaper than changing qddot
+            # and the barrier behaved as a soft constraint)
+            a_acc = a.copy()
+            b_acc = float((-gamma * h - hdot) / dt)
 
             if not np.all(np.isfinite(a_acc)) or not np.isfinite(b_acc):
                 continue
