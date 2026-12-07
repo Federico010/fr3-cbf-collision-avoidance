@@ -1,0 +1,15 @@
+# Upstream dependencies, fetched with:  vcs import external < deps.repos
+# franka_ros2 is pinned to the upstream commit this project was developed against.
+repositories:
+  franka_ros2:
+    type: git
+    url: https://github.com/frankarobotics/franka_ros2.git
+    version: 0c24e30ce225cb56fcea5c035351b1d8dcacee0d
+  franka_description:
+    type: git
+    url: https://github.com/frankarobotics/franka_description.git
+    version: 1.3.0
+  libfranka:
+    type: git
+    url: https://github.com/frankarobotics/libfranka.git
+    version: 0.15.0

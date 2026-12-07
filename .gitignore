@@ -1,0 +1,9 @@
+build/
+install/
+log/
+external/
+__pycache__/
+*.pyc
+*.db3
+*.mcap
+.vscode/
