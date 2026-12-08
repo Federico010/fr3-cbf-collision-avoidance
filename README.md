@@ -156,7 +156,7 @@ ros2 launch franka_experiments thales.launch.py robot_ip:=<FR3 IP>
 
 Without Docker, on Ubuntu 22.04 with ROS 2 Humble: clone the repository as `ros2_ws/src`, run `./install_dependencies.sh` (it installs [`apt-packages.txt`](apt-packages.txt), Pinocchio, [`requirements.txt`](requirements.txt) and the pinned upstream repositories), then build with colcon.
 
-Unit tests: `cd franka_experiments && python3 -m pytest tests`. Closed-loop simulation without the robot: see [`sim_test/`](sim_test).
+Unit tests: `cd franka_experiments && python3 -m pytest tests` (5 tests). The kinematics tests use the vendored `fr3.urdf` from `deps.repos`, or generate it with xacro from a sourced `franka_description`. In the Docker image, run them with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`: its apt pytest 6 does not load the newer pip plugins. Closed-loop simulation without the robot: see [`sim_test/`](sim_test).
 
 ## Credits
 

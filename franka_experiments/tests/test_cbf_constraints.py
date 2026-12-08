@@ -6,12 +6,11 @@ import pytest
 from franka_experiments.utils.cbf_kinematics import CBFKinematics
 from franka_experiments.utils.cbf_constraints import build_hocbf_constraints, CBFParams
 
-URDF_PATH = os.environ.get("FR3_TEST_URDF", os.path.join(os.path.dirname(__file__), "..", "..", "external", "franka_ros2", "franka_hardware", "test", "fr3.urdf"))
 
 
 @pytest.fixture(scope="module")
-def kin():
-    model = pin.buildModelFromUrdf(URDF_PATH)
+def kin(fr3_urdf):
+    model = pin.buildModelFromUrdf(fr3_urdf)
     return CBFKinematics(model)
 
 
